@@ -14,6 +14,7 @@ export class PlayScene extends Scene {
     private ground!: Phaser.GameObjects.TileSprite;
     private enemies!: Phaser.Physics.Arcade.Group;
     private enterKey: Phaser.Input.Keyboard.Key | null = null;
+    private backSpaceKey: Phaser.Input.Keyboard.Key | null = null;
     private cursors: Phaser.Types.Input.Keyboard.CursorKeys | null = null;
 
     constructor() {
@@ -114,6 +115,7 @@ export class PlayScene extends Scene {
         if (this.input.keyboard) {
             this.cursors = this.input.keyboard.createCursorKeys();
             this.enterKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
+            this.backSpaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.BACKSPACE);
         }
 
         this.time.addEvent({
@@ -129,6 +131,10 @@ export class PlayScene extends Scene {
             this.gamePaused();
         }
 
+        if (this.backSpaceKey !== null && Phaser.Input.Keyboard.JustDown(this.backSpaceKey)) {
+            this.gameStopped();
+        }
+
         this.background.tilePositionX = this.cameras.main.scrollX * 0.5;
         this.ground.tilePositionX = this.cameras.main.scrollX;
         (this.ground.body as Phaser.Physics.Arcade.Body).x = this.cameras.main.scrollX;
@@ -136,12 +142,12 @@ export class PlayScene extends Scene {
         if (this.playerCanMove) {
             this.playerBody.setVelocityX(100);
 
-            if (this.cursors && this.cursors.space.isDown && this.playerBody.touching.down) {
+            if (this.cursors && (this.cursors.space.isDown || this.cursors.up.isDown) && this.playerBody.touching.down) {
                 this.playerBody.setVelocityY(-500); // Negative Y is UP in Phaser
             }
         }
 
-        if (this.player.getBounds().bottom === this.ground.y) {
+        if (this.player.getBounds().bottom >= this.ground.y) {
             this.comboCount = 0;
         }
 
@@ -172,7 +178,7 @@ export class PlayScene extends Scene {
                 targets: this.scoreText,
                 scale: 1.2,
                 duration: 100,
-                yoyo: true
+                yoyo: true,
             });
 
             const popupMessage = this.comboCount > 1 ? `+${pointsGained} (${this.comboCount}x COMBO!)` : `+${pointsGained}`;
@@ -228,7 +234,6 @@ export class PlayScene extends Scene {
                 });
             }
 
-           
             this.playerBody.setVelocityX(-200);
             this.playerBody.setVelocityY(-200);
 
@@ -283,19 +288,29 @@ export class PlayScene extends Scene {
         this.scene.launch('PausedScene'); // Run the PauseScene on top
     }
 
+    gameStopped() {
+        this.scene.stop();              // Stop this scene entirely
+        this.scene.launch('MainMenuScene'); // Run the MainMenuScene on top
+    }
+
     drawHeart(graphics: Phaser.GameObjects.Graphics, x: number, y: number, size: number) {
         graphics.fillStyle(0xff0000, 1);
 
         // Draw the two rounded "lobes" of the heart
         // fillCircle(x, y, radius)
-        graphics.fillCircle(x - size / 4, y, size / 4); // Left lobe
-        graphics.fillCircle(x + size / 4, y, size / 4); // Right lobe
+        const circleY = y + 3;
+        const circleRadius = size / 4;
+
+        graphics.fillCircle(x - size / 4, circleY, circleRadius); // Left lobe
+        graphics.fillCircle(x + size / 4, circleY, circleRadius); // Right lobe
 
         // Draw the bottom "point"
         // fillTriangle(x1, y1, x2, y2, x3, y3)
+        const triangleSides = y + size / 6;
+
         graphics.fillTriangle(
-            x - size / 2, y + size / 6, // Left corner
-            x + size / 2, y + size / 6, // Right corner
+            x - size / 2, triangleSides, // Left corner
+            x + size / 2, triangleSides, // Right corner
             x, y + size                 // Bottom tip
         );
     }

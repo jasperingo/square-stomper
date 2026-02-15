@@ -2,6 +2,7 @@ import { Scene } from 'phaser';
 
 export class GameOverScene extends Scene {
     private enterKey: Phaser.Input.Keyboard.Key | null = null;
+    private backSpaceKey: Phaser.Input.Keyboard.Key | null = null;
 
     constructor() {
         super('GameOverScene');
@@ -15,8 +16,8 @@ export class GameOverScene extends Scene {
             .setScrollFactor(0)
             .setDepth(450); // Ensure it is on top of game objects
         
-        this.add.text(centerX, centerY, 'GAME OVER\nPress Enter to Restart', {
-            fontSize: '64px',
+        this.add.text(centerX, centerY, 'GAME OVER\nPress Enter to Restart\nPress Backspace to Stop', {
+            fontSize: '40px',
             color: '#fff',
             align: 'center',
             fontStyle: 'bold',
@@ -24,6 +25,7 @@ export class GameOverScene extends Scene {
 
         if (this.input.keyboard) {
             this.enterKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
+            this.backSpaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.BACKSPACE);
         }
     }
 
@@ -31,6 +33,12 @@ export class GameOverScene extends Scene {
         if (this.enterKey !== null && Phaser.Input.Keyboard.JustDown(this.enterKey)) {
             this.scene.stop();               // Close the pause menu
             this.scene.start('PlayScene');  // Unfreeze the game
+        }
+
+        if (this.backSpaceKey !== null && Phaser.Input.Keyboard.JustDown(this.backSpaceKey)) {
+            this.scene.stop();               // Close the pause menu
+            this.scene.stop('PlayScene');    // Close the play scene
+            this.scene.start('MainMenuScene');  // Unfreeze the game
         }
     }
 }

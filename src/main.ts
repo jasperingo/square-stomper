@@ -1,5 +1,6 @@
 import { AUTO, Game, Scale,Types } from 'phaser';
 import { PlayScene } from './game/scenes/PlayScene';
+import { MainMenuScene } from './game/MainMenuScene';
 import { PausedScene } from './game/scenes/PausedScene';
 import { GameOverScene } from './game/scenes/GameOverScene';
 
@@ -23,6 +24,7 @@ const config: Types.Core.GameConfig = {
         }
     },
     scene: [
+        MainMenuScene,
         PlayScene,
         PausedScene,
         GameOverScene,
