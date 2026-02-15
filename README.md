@@ -1,8 +1,6 @@
-# Wack A Square
+# Square Stomper
 
-This is a Phaser 3 project that creates a simple game in phaser
-
-**[This Template is also available as a JavaScript version.](https://github.com/phaserjs/template-vite)**
+This is a Phaser 3 project
 
 ### Versions
 
@@ -11,8 +9,6 @@ This template has been updated for:
 - [Phaser 3.90.0](https://github.com/phaserjs/phaser)
 - [Vite 6.3.1](https://github.com/vitejs/vite)
 - [TypeScript 5.7.2](https://github.com/microsoft/TypeScript)
-
-![screenshot](screenshot.png)
 
 ## Requirements
 
