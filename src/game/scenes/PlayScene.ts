@@ -1,6 +1,6 @@
 import { Scene } from 'phaser';
 
-export class Game extends Scene {
+export class PlayScene extends Scene {
     private score = 0;
     private lives = 3;
     private comboCount = 0;
@@ -13,10 +13,11 @@ export class Game extends Scene {
     private background!: Phaser.GameObjects.TileSprite;
     private ground!: Phaser.GameObjects.TileSprite;
     private enemies!: Phaser.Physics.Arcade.Group;
+    private enterKey: Phaser.Input.Keyboard.Key | null = null;
     private cursors: Phaser.Types.Input.Keyboard.CursorKeys | null = null;
 
     constructor() {
-        super('Game');
+        super('PlayScene');
     }
 
     preload() {
@@ -38,7 +39,6 @@ export class Game extends Scene {
 
         this.physics.world.setBounds(0, 0, Infinity, this.scale.height);
 
-        
         // this.add.image(512, 384, 'background');
 
         this.background = this.add.tileSprite(0, 0, this.scale.width, this.scale.height, 'background').setOrigin(0).setScrollFactor(0);
@@ -113,6 +113,7 @@ export class Game extends Scene {
 
         if (this.input.keyboard) {
             this.cursors = this.input.keyboard.createCursorKeys();
+            this.enterKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
         }
 
         this.time.addEvent({
@@ -124,7 +125,10 @@ export class Game extends Scene {
     }
 
     update() {
-        
+        if (this.enterKey !== null && Phaser.Input.Keyboard.JustDown(this.enterKey)) {
+            this.gamePaused();
+        }
+
         this.background.tilePositionX = this.cameras.main.scrollX * 0.5;
         this.ground.tilePositionX = this.cameras.main.scrollX;
         (this.ground.body as Phaser.Physics.Arcade.Body).x = this.cameras.main.scrollX;
@@ -224,28 +228,31 @@ export class Game extends Scene {
                 });
             }
 
-            if (this.lives <= 0) {
-                this.gameOver();
-            } else {
-                this.playerBody.setVelocityX(-200);
-                this.playerBody.setVelocityY(-200);
+           
+            this.playerBody.setVelocityX(-200);
+            this.playerBody.setVelocityY(-200);
 
-                this.playerCanMove = false;
+            this.playerCanMove = false;
 
-                // 4. Clear the tint and restore control after 500ms
-                this.time.delayedCall(500, () => {
-                    this.playerCanMove = true;
-                });
+            // 4. Clear the tint and restore control after 500ms
+            this.time.delayedCall(500, () => {
+                this.playerCanMove = true;
+            });
 
-                this.comboCount = 0;
-            }
+            this.comboCount = 0;
         }
 
         this.tweens.add({
             targets: enemy,
             scale: 0,
-            duration: 100,
-            onComplete: () => enemy.destroy(),
+            duration: 300,
+            onComplete: () => {
+                enemy.destroy();
+
+                if (this.lives <= 0) {
+                    this.gameOver();
+                }
+            },
         }); // Remove the enemy
     }
 
@@ -267,23 +274,13 @@ export class Game extends Scene {
     }
 
     gameOver() {
-        this.physics.pause();
+        this.scene.pause();              // Freeze this scene entirely
+        this.scene.launch('GameOverScene'); // Run the GameOverScene on top
+    }
 
-        const centerX = this.cameras.main.width / 2;
-        const centerY = this.cameras.main.height / 2;
-
-        this.add.rectangle(centerX, centerY, this.cameras.main.width, this.cameras.main.height, 0x000000, 0.7).setScrollFactor(0).setDepth(450); // Ensure it is on top of game objects
-        
-        this.add.text(centerX, centerY, 'GAME OVER\nClick to Restart', {
-            fontSize: '64px',
-            color: '#fff',
-            align: 'center',
-            fontStyle: 'bold',
-        }).setOrigin(0.5).setScrollFactor(0).setDepth(500);
-
-        this.input.on('pointerdown', () => {
-            this.scene.restart();
-        });
+    gamePaused() {
+        this.scene.pause();              // Freeze this scene entirely
+        this.scene.launch('PausedScene'); // Run the PauseScene on top
     }
 
     drawHeart(graphics: Phaser.GameObjects.Graphics, x: number, y: number, size: number) {
